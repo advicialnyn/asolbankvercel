@@ -97,6 +97,11 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
       <div class="tot"><span>Total due</span><b id="lDue">—</b></div>
       <div><span>Can still borrow</span><b id="lLeft">—</b></div>
     </div>
+    <div class="mini">
+      <div><span>Actual deposit</span><b id="depBal">—</b></div>
+      <div><span>Reading earned</span><b id="readBal">—</b></div>
+      <div><span>Earned elsewhere</span><b id="elseBal">—</b></div>
+    </div>
   </section>
   <nav class="tabs">
     <button data-v="home" class="on">Balance</button>
@@ -168,6 +173,9 @@ function load(csv){
   const prin=Math.max(0,sum(TX.filter(t=>t.type=="Loan"),"amt")-sum(TX,"pp")), int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.sav+extra;
   $("lim").textContent=tk(lim); $("lPrin").textContent=tk(prin); $("lInt").textContent=tk(int);
   $("lDue").textContent=tk(last.due); $("lLeft").textContent=tk(Math.max(0,lim-last.due));
+  $("depBal").textContent=tk(sum(TX.filter(t=>t.type=="Deposit"),"amt"));
+  $("readBal").textContent=tk(sum(TX.filter(t=>t.type=="Reading earned"),"amt"));
+  $("elseBal").textContent=tk(sum(TX.filter(t=>t.type=="Earned elsewhere"),"amt"));
   render();
 }
 
