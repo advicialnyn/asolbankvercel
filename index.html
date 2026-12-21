@@ -35,6 +35,9 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .cover{background:var(--green);color:#F4F7F5;border-radius:18px;padding:22px 20px;position:relative;overflow:hidden}
 .cover::after{content:"asol";position:absolute;right:-8px;bottom:-28px;font-size:7rem;font-weight:800;color:rgba(255,255,255,.06);pointer-events:none}
 .who{font-size:.85rem;opacity:.85}.who b{display:block;font-size:1.05rem;opacity:1;margin-bottom:2px}
+.whoRow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.sepBtn{flex:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:inherit;font:inherit;font-size:.8rem;font-weight:600;border-radius:999px;padding:8px 14px}
+.sepBtn i{font-style:normal;opacity:.8}
 .bal{margin:18px 0 4px;font-size:.8rem;opacity:.8}
 .big{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums}
 .mini{display:flex;gap:10px;margin-top:16px}
@@ -83,7 +86,13 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
 <div class="wrap">
   <header><div class="seal">a</div><div class="brand">asol bank limited</div></header>
   <section class="cover">
-    <div class="who"><b id="name"></b>A/C <span id="acno"></span></div>
+    <div class="whoRow"><div class="who"><b id="name"></b>A/C <span id="acno"></span></div>
+    <button class="sepBtn" id="sepBtn" aria-expanded="false" aria-controls="sepBox">Separate balance <i>▾</i></button></div>
+    <div class="limbox" id="sepBox" hidden>
+      <div><span>Actual deposit</span><b id="depBal">—</b></div>
+      <div><span>Reading earned</span><b id="readBal">—</b></div>
+      <div><span>Earned elsewhere</span><b id="elseBal">—</b></div>
+    </div>
     <div class="bal">Available balance</div>
     <div class="big" id="sav">Tk —</div>
     <div class="mini">
@@ -96,11 +105,6 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
       <div><span>Interest</span><b id="lInt">—</b></div>
       <div class="tot"><span>Total due</span><b id="lDue">—</b></div>
       <div><span>Can still borrow</span><b id="lLeft">—</b></div>
-    </div>
-    <div class="mini">
-      <div><span>Actual deposit</span><b id="depBal">—</b></div>
-      <div><span>Reading earned</span><b id="readBal">—</b></div>
-      <div><span>Earned elsewhere</span><b id="elseBal">—</b></div>
     </div>
   </section>
   <nav class="tabs">
@@ -249,6 +253,7 @@ $("view").addEventListener("click",e=>{
 function go(x){ view=x; document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==x)); render(); scrollTo(0,0); }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("limBtn").onclick=()=>{ const o=$("limBox").hidden; $("limBox").hidden=!o; $("limBtn").setAttribute("aria-expanded",o); };
+$("sepBtn").onclick=()=>{ const o=$("sepBox").hidden; $("sepBox").hidden=!o; $("sepBtn").setAttribute("aria-expanded",o); };
 $("name").textContent=ACCOUNT_NAME; $("acno").textContent=ACCOUNT_NO;
 
 /* ---- data: show saved copy instantly, then refresh ---- */
