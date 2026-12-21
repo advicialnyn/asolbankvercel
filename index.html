@@ -177,9 +177,11 @@ function load(csv){
   const prin=Math.max(0,sum(TX.filter(t=>t.type=="Loan"),"amt")-sum(TX,"pp")), int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.sav+extra;
   $("lim").textContent=tk(lim); $("lPrin").textContent=tk(prin); $("lInt").textContent=tk(int);
   $("lDue").textContent=tk(last.due); $("lLeft").textContent=tk(Math.max(0,lim-last.due));
-  $("depBal").textContent=tk(sum(TX.filter(t=>t.type=="Deposit"),"amt"));
-  $("readBal").textContent=tk(sum(TX.filter(t=>t.type=="Reading earned"),"amt"));
-  $("elseBal").textContent=tk(sum(TX.filter(t=>t.type=="Earned elsewhere"),"amt"));
+  const readBal=sum(TX.filter(t=>t.type=="Reading earned"),"amt"),
+        elseBal=sum(TX.filter(t=>t.type=="Earned elsewhere"),"amt");
+  $("depBal").textContent=tk(last.sav-readBal-elseBal);
+  $("readBal").textContent=tk(readBal);
+  $("elseBal").textContent=tk(elseBal);
   render();
 }
 
