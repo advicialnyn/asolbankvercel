@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>asol bank</title>
+<title>asol bank v2</title>
+<meta name="application-name" content="asol bank v2">
+<meta name="apple-mobile-web-app-title" content="asol bank v2">
 <meta name="theme-color" content="#0E4D3C">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -40,7 +42,10 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .sepBtn i{font-style:normal;opacity:.8}
 .bal{margin:18px 0 4px;font-size:.8rem;opacity:.8}
 .big{font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums}
-.mini{display:flex;gap:10px;margin-top:16px}
+.imag{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;border:1px dashed rgba(255,255,255,.45);border-radius:12px;padding:10px 14px;position:relative;z-index:1}
+.imag span{display:block;font-size:.8rem;font-weight:600}.imag small{display:block;font-size:.7rem;opacity:.75;margin-top:1px}
+.imag b{font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini{display:flex;gap:10px;margin-top:10px}
 .mini div{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:10px}
 .mini span{display:block;font-size:.72rem;opacity:.8}.mini b{font-variant-numeric:tabular-nums}
 .limit{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;background:rgba(255,255,255,.1);border:0;border-radius:12px;padding:12px 14px;color:inherit;font:inherit;text-align:left}
@@ -62,7 +67,7 @@ h2{font-size:1rem;margin:4px 0 10px}
 .d1{font-weight:600}.d2{font-size:.78rem;color:var(--muted);margin-top:2px}
 .amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .amt small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
-.plus{color:var(--plus)}.minus{color:var(--minus)}.loan{color:var(--loan)}.fdc{color:var(--fd)}
+.plus{color:var(--plus)}.minus{color:var(--minus)}.loan{color:var(--loan)}.fdc{color:var(--fd)}.imagc{color:var(--loan)}
 .totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .totals div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .totals span{display:block;font-size:.75rem;color:var(--muted)}.totals b{font-variant-numeric:tabular-nums}
@@ -89,12 +94,14 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
     <div class="whoRow"><div class="who"><b id="name"></b>A/C <span id="acno"></span></div>
     <button class="sepBtn" id="sepBtn" aria-expanded="false" aria-controls="sepBox">Separate balance <i>▾</i></button></div>
     <div class="limbox" id="sepBox" hidden>
-      <div><span>Actual deposit</span><b id="depBal">—</b></div>
       <div><span>Reading earned</span><b id="readBal">—</b></div>
       <div><span>Earned elsewhere</span><b id="elseBal">—</b></div>
+      <div><span>Imaginary to real</span><b id="convBal">—</b></div>
+      <div class="tot"><span>Imaginary money left</span><b id="imagBal">—</b></div>
     </div>
-    <div class="bal">Available balance</div>
+    <div class="bal">Real money</div>
     <div class="big" id="sav">Tk —</div>
+    <div class="imag"><div><span>Imaginary money</span><small>earned, not deposited yet</small></div><b id="imag">—</b></div>
     <div class="mini">
       <div><span>Fixed deposit</span><b id="fd">—</b></div>
       <div><span>Loan due</span><b id="due">—</b></div>
@@ -117,26 +124,28 @@ button{cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline
 
 <div class="install" id="install" role="dialog" aria-label="Install app">
   <img src="icon-192.png" alt="">
-  <p><b>Install asol bank</b>Check your balance from the home screen.</p>
+  <p><b>Install asol bank v2</b>Check your balance from the home screen.</p>
   <button class="go" id="installGo">Install</button>
   <button class="x" id="installX" aria-label="Not now">×</button>
 </div>
 
 <script>
-const DEMO = `Date,Type,Amount,Rate,Note,LI,PI,PP,Fee,SC,FC,Due,Sav,FD
-01-Dec-26,Deposit,30,,,,0,0,,30,0,0,30,0
-07-Dec-26,Limit Set,50,,,,,,,,,0,30,0
-02-Dec-26,Deposit,30,,,,0,0,,30,0,0,60,0
-03-Dec-26,Deposit,30,,,,0,0,,30,0,0,90,0
-04-Dec-26,Withdraw,20,,,,,,0,-20,0,0,70,0
-05-Dec-26,Loan,10,,,1,,,,,,11,70,0
-06-Dec-26,Deposit,2,,,,1,1,,0,1,9,70,1
-,Withdraw,70,,,,,,0,-70,0,9,0,1
-,Deposit,30,,,,0,9,,21,0,0,21,1`;
+const DEMO = `Date,Type,Amount,Rate,Note,LI,PI,PP,Fee,RC,FC,Due,Real Money Balance,FD,Check,Imaginary Change,Imaginary Balance,Total Balance
+01-Dec-26,Deposit,30,,,,0,0,,30,0,0,30,0,,0,0,30
+07-Dec-26,Limit Set,50,,,,,,,,,0,30,0,,0,0,30
+02-Dec-26,Deposit,30,,,,0,0,,30,0,0,60,0,,0,0,60
+03-Dec-26,Deposit,30,,,,0,0,,30,0,0,90,0,,0,0,90
+04-Dec-26,Withdraw,20,,,,,,0,-20,0,0,70,0,,0,0,70
+05-Dec-26,Loan,10,,,1,,,,,,11,70,0,,0,0,70
+06-Dec-26,Deposit,2,,,,1,1,,0,1,9,70,1,,0,0,70
+,Withdraw,70,,,,,,0,-70,0,9,0,1,,0,0,0
+,Deposit,30,,,,0,9,,21,0,0,21,1,,0,0,21
+,Reading earned,15,,,,,,,,,0,21,1,,15,15,36
+,Imaginary to real,10,,,,0,0,,10,0,0,31,1,,-10,5,36`;
 
 const $ = id => document.getElementById(id);
 const fmt = new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
-const tk = n => "Tk " + fmt.format(n);
+const tk = n => "Tk " + fmt.format(n===0?0:n);
 const num = s => { s=(s||"").replace(/[^\d.\-]/g,""); return s===""||s==="-"?0:parseFloat(s)||0; };
 const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function toDate(s){
@@ -163,52 +172,89 @@ function parseCSV(t){
 
 let extra=0, TX=[], filter="all", view="home", cache={};
 
+const TYPE_LABEL={"deposit":"Deposit","reading earned":"Reading earned",
+  "earned elsewhere":"Earned elsewhere","imaginary to real":"Imaginary to real",
+  "withdraw":"Withdraw","loan":"Loan","fd release":"FD Release","limit set":"Limit Set"};
+const typeKey=t=>(t||"").trim().replace(/\s+/g," ").toLowerCase();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isImagEarn=t=>t.key=="reading earned"||t.key=="earned elsewhere";
+const isRealIn=t=>t.key=="deposit"||t.key=="imaginary to real";
+
 function load(csv){
-  const rows=parseCSV(csv).slice(1).filter(r=>(r[1]||"").trim());
-  extra=0; rows.forEach(r=>{ if(r[1].trim()=="Limit Set") extra=num(r[2]); });
-  TX = rows.filter(r=>r[1].trim()!="Limit Set").map((r,i)=>({
-    sl:i+1, date:r[0]||"—", type:r[1].trim(), amt:num(r[2]), note:r[4]||"",
-    li:num(r[5]), pi:num(r[6]), pp:num(r[7]), fee:num(r[8]),
-    fc:num(r[10]), due:num(r[11]), sav:num(r[12]), fd:num(r[13])
-  }));
+  const all=parseCSV(csv), head=(all[0]||[]).map(h=>typeKey(h));
+  const col=(names,fb)=>{ for(const n of names){ const i=head.indexOf(n); if(i>=0) return i; } return fb; };
+  const C={date:col(["date"],0),type:col(["type"],1),amt:col(["amount (tk)","amount"],2),
+    rate:col(["rate % (loan / withdraw fee)","rate"],3),note:col(["note"],4),
+    li:col(["loan interest added"],5),pi:col(["paid to interest"],6),pp:col(["paid to principal"],7),
+    fee:col(["withdraw fee"],8),fc:col(["fd change"],10),due:col(["loan due"],11),
+    sav:col(["real money balance","savings balance"],12),fd:col(["fixed deposit"],13),
+    imagBal:col(["imaginary balance"],-1)};
+  /* New sheet: column M is Real Money Balance and Q is Imaginary Balance.
+     Old sheet: M is total savings, so real = total - imaginary. Either way
+     imaginary = reading + earned elsewhere - imaginary to real. */
+  const newSheet=C.imagBal>=0;
+  const rows=all.slice(1).filter(r=>(r[C.type]||"").trim());
+  extra=0; rows.forEach(r=>{ if(typeKey(r[C.type])=="limit set") extra=num(r[C.amt]); });
+  let imagRun=0;
+  TX = rows.filter(r=>typeKey(r[C.type])!="limit set").map((r,i)=>{
+    const key=typeKey(r[C.type]), amt=num(r[C.amt]);
+    let note=(r[C.note]||"").trim();
+    const rate=(r[C.rate]||"").trim();
+    if(!note && rate && isNaN(Number(rate.replace(/%$/,"")))) note=rate;
+    imagRun += (key=="reading earned"||key=="earned elsewhere") ? amt
+             : key=="imaginary to real" ? -amt : 0;
+    const imag=(newSheet && (r[C.imagBal]||"").trim()!=="") ? num(r[C.imagBal]) : imagRun;
+    const sav=num(r[C.sav]);
+    return { sl:i+1, date:r[C.date]||"—", key, type:TYPE_LABEL[key]||r[C.type].trim(),
+      amt, note, li:num(r[C.li]), pi:num(r[C.pi]), pp:num(r[C.pp]), fee:num(r[C.fee]),
+      fc:num(r[C.fc]), due:num(r[C.due]), sav, fd:num(r[C.fd]),
+      imag, real:newSheet?sav:sav-imag };
+  });
   cache={};
-  const last = TX[TX.length-1] || {sav:0,fd:0,due:0};
-  $("sav").textContent=tk(last.sav); $("fd").textContent=tk(last.fd); $("due").textContent=tk(last.due);
-  const prin=Math.max(0,sum(TX.filter(t=>t.type=="Loan"),"amt")-sum(TX,"pp")), int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.sav+extra;
+  const last = TX[TX.length-1] || {real:0,imag:0,fd:0,due:0};
+  $("sav").textContent=tk(last.real); $("imag").textContent=tk(last.imag);
+  $("fd").textContent=tk(last.fd); $("due").textContent=tk(last.due);
+  const prin=Math.max(0,sum(TX.filter(t=>t.key=="loan"),"amt")-sum(TX,"pp")),
+        int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.real+last.imag+extra;
   $("lim").textContent=tk(lim); $("lPrin").textContent=tk(prin); $("lInt").textContent=tk(int);
   $("lDue").textContent=tk(last.due); $("lLeft").textContent=tk(Math.max(0,lim-last.due));
-  const readBal=sum(TX.filter(t=>t.type=="Reading earned"),"amt"),
-        elseBal=sum(TX.filter(t=>t.type=="Earned elsewhere"),"amt");
-  $("depBal").textContent=tk(last.sav-readBal-elseBal);
-  $("readBal").textContent=tk(readBal);
-  $("elseBal").textContent=tk(elseBal);
+  $("readBal").textContent=tk(sum(TX.filter(t=>t.key=="reading earned"),"amt"));
+  $("elseBal").textContent=tk(sum(TX.filter(t=>t.key=="earned elsewhere"),"amt"));
+  $("convBal").textContent=tk(sum(TX.filter(t=>t.key=="imaginary to real"),"amt"));
+  $("imagBal").textContent=tk(last.imag);
   render();
 }
 
 function row(t){
-  let d1,d2="",cls,sign,amt=t.amt;
-  if(isDep(t)){ d1=t.type=="Deposit"?"Cash deposit":t.type;cls="plus";sign="+";
+  let d1,d2="",cls,sign,amt=t.amt,bal=`Real ${tk(t.real)}`;
+  if(isImagEarn(t)){ d1=t.type;cls="imagc";sign="+";bal=`Imaginary ${tk(t.imag)}`;
+    d2="Imaginary money — not deposited yet";
     if(t.pi||t.pp) d2=`Loan repaid ${tk(t.pp+t.pi)} (interest ${tk(t.pi)} to FD)`; }
-  else if(t.type=="Withdraw"){ d1="Cash withdrawal";cls="minus";sign="−"; if(t.fee) d2=`Fee ${tk(t.fee)} to FD`; }
-  else if(t.type=="Loan"){ d1="Loan taken";cls="loan";sign=""; d2=`Interest ${tk(t.li)} · Due ${tk(t.due)}`; }
+  else if(t.key=="imaginary to real"){ d1="Imaginary to real";cls="plus";sign="+";
+    d2="Moved to real money";
+    if(t.pi||t.pp) d2+=` · Loan repaid ${tk(t.pp+t.pi)} (interest ${tk(t.pi)} to FD)`; }
+  else if(t.key=="deposit"){ d1="Cash deposit";cls="plus";sign="+";
+    if(t.pi||t.pp) d2=`Loan repaid ${tk(t.pp+t.pi)} (interest ${tk(t.pi)} to FD)`; }
+  else if(t.key=="withdraw"){ d1="Cash withdrawal";cls="minus";sign="−"; if(t.fee) d2=`Fee ${tk(t.fee)} to FD`; }
+  else if(t.key=="loan"){ d1="Loan taken";cls="loan";sign=""; d2=`Interest ${tk(t.li)} · Due ${tk(t.due)}`; }
   else { d1="Fixed deposit released";cls="plus";sign="+";amt=-t.fc; }
   if(t.note) d2+=(d2?" · ":"")+t.note;
-  return `<div class="tx"><div class="sl">${t.sl}</div><div><div class="d1">${d1}</div><div class="d2">${t.date}${d2?" · "+d2:""}</div></div><div class="amt ${cls}">${sign}${tk(amt)}<small>Bal ${tk(t.sav)}</small></div></div>`;
+  return `<div class="tx"><div class="sl">${t.sl}</div><div><div class="d1">${esc(d1)}</div><div class="d2">${esc(t.date)}${d2?" · "+esc(d2):""}</div></div><div class="amt ${cls}">${sign}${tk(amt)}<small>${bal}</small></div></div>`;
 }
 function fdRow(t,n){
   let d1, cls = t.fc>0?"fdc":"minus";
   if(isDep(t)) d1="Loan interest";
-  else if(t.type=="Withdraw") d1="Withdrawal fee";
-  else d1="Moved to savings";
-  return `<div class="tx"><div class="sl">${n}</div><div><div class="d1">${d1}</div><div class="d2">${t.date}</div></div><div class="amt ${cls}">${t.fc>0?"+":"−"}${tk(Math.abs(t.fc))}<small>FD ${tk(t.fd)}</small></div></div>`;
+  else if(t.key=="withdraw") d1="Withdrawal fee";
+  else d1="Moved to real money";
+  return `<div class="tx"><div class="sl">${n}</div><div><div class="d1">${d1}</div><div class="d2">${esc(t.date)}</div></div><div class="amt ${cls}">${t.fc>0?"+":"−"}${tk(Math.abs(t.fc))}<small>FD ${tk(t.fd)}</small></div></div>`;
 }
 
-const isDep=t=>t.type=="Deposit"||t.type=="Reading earned"||t.type=="Earned elsewhere";
+const isDep=t=>isRealIn(t)||isImagEarn(t);
 const sum=(a,k)=>a.reduce((s,t)=>s+t[k],0);
 
 function fdUnlock(){
   const last=TX[TX.length-1]; if(!last||last.fd<=0) return "No FD yet";
-  let start=0; TX.forEach((t,i)=>{ if(t.type=="FD Release") start=i+1; });
+  let start=0; TX.forEach((t,i)=>{ if(t.key=="fd release") start=i+1; });
   const first=TX.slice(start).find(t=>t.fc>0); const d=first&&toDate(first.date);
   if(!d) return "—";
   const u=new Date(d); u.setMonth(u.getMonth()+FD_LOCK_MONTHS);
@@ -222,17 +268,17 @@ function build(f){
   let list, tot="", body;
   if(f=="fd"){
     list=TX.filter(t=>t.fc);
-    const inI=sum(list.filter(isDep),"fc"), inF=sum(list.filter(t=>t.type=="Withdraw"),"fc");
-    const out=-sum(list.filter(t=>t.type=="FD Release"),"fc");
+    const inI=sum(list.filter(isDep),"fc"), inF=sum(list.filter(t=>t.key=="withdraw"),"fc");
+    const out=-sum(list.filter(t=>t.key=="fd release"),"fc");
     tot=`<div><span>FD balance</span><b>${tk(TX[TX.length-1].fd)}</b></div><div><span>Unlocks on</span><b>${fdUnlock()}</b></div>
          <div><span>From loan interest</span><b>${tk(inI)}</b></div><div><span>From withdrawal fees</span><b>${tk(inF)}</b></div>
-         <div><span>Moved to savings</span><b>${tk(out)}</b></div>`;
+         <div><span>Moved to real money</span><b>${tk(out)}</b></div>`;
     body=list.length?list.map((t,i)=>fdRow(t,i+1)).reverse().join(""):'<div class="msg">No fixed deposit entries yet.</div>';
   } else {
-    list={all:TX,dep:TX.filter(isDep),wd:TX.filter(t=>t.type=="Withdraw"),loan:TX.filter(t=>t.type=="Loan"||t.pi||t.pp)}[f];
-    if(f=="dep") tot=`<div><span>Total deposited</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Deposits</span><b>${list.length}</b></div><div><span>Reading earned</span><b>${tk(sum(list.filter(t=>t.type=="Reading earned"),"amt"))}</b></div><div><span>Earned elsewhere</span><b>${tk(sum(list.filter(t=>t.type=="Earned elsewhere"),"amt"))}</b></div>`;
+    list={all:TX,dep:TX.filter(isDep),wd:TX.filter(t=>t.key=="withdraw"),loan:TX.filter(t=>t.key=="loan"||t.pi||t.pp)}[f];
+    if(f=="dep") tot=`<div><span>Real deposited</span><b>${tk(sum(list.filter(isRealIn),"amt"))}</b></div><div><span>Imaginary earned</span><b>${tk(sum(list.filter(isImagEarn),"amt"))}</b></div><div><span>Reading earned</span><b>${tk(sum(list.filter(t=>t.key=="reading earned"),"amt"))}</b></div><div><span>Earned elsewhere</span><b>${tk(sum(list.filter(t=>t.key=="earned elsewhere"),"amt"))}</b></div><div><span>Imaginary to real</span><b>${tk(sum(list.filter(t=>t.key=="imaginary to real"),"amt"))}</b></div><div><span>Imaginary money left</span><b>${tk(TX[TX.length-1].imag)}</b></div>`;
     if(f=="wd") tot=`<div><span>Total withdrawn</span><b>${tk(sum(list,"amt"))}</b></div><div><span>Fees paid</span><b>${tk(sum(list,"fee"))}</b></div>`;
-    if(f=="loan"){const L=TX.filter(t=>t.type=="Loan");
+    if(f=="loan"){const L=TX.filter(t=>t.key=="loan");
       tot=`<div><span>Total loan taken</span><b>${tk(sum(L,"amt"))}</b></div><div><span>Interest charged</span><b>${tk(sum(L,"li"))}</b></div>
            <div><span>Repaid so far</span><b>${tk(sum(TX,"pp")+sum(TX,"pi"))}</b></div><div><span>Loan due now</span><b>${tk(TX[TX.length-1].due)}</b></div>`;}
     body=list.length?list.map(row).reverse().join(""):'<div class="msg">Nothing here yet.</div>';

@@ -1,6 +1,6 @@
 {
-  "name": "asol bank",
-  "short_name": "asol bank",
+  "name": "asol bank v2",
+  "short_name": "asol bank v2",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
