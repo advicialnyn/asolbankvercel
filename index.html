@@ -215,7 +215,7 @@ function load(csv){
   $("sav").textContent=tk(last.real); $("imag").textContent=tk(last.imag);
   $("fd").textContent=tk(last.fd); $("due").textContent=tk(last.due);
   const prin=Math.max(0,sum(TX.filter(t=>t.key=="loan"),"amt")-sum(TX,"pp")),
-        int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.real+last.imag+extra;
+        int=Math.max(0,sum(TX,"li")-sum(TX,"pi")), lim=last.real+extra;
   $("lim").textContent=tk(lim); $("lPrin").textContent=tk(prin); $("lInt").textContent=tk(int);
   $("lDue").textContent=tk(last.due); $("lLeft").textContent=tk(Math.max(0,lim-last.due));
   $("readBal").textContent=tk(sum(TX.filter(t=>t.key=="reading earned"),"amt"));
